@@ -1,1 +1,18 @@
-
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o ilvara.zip
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: flutter create . --platforms=android --project-name ilvara
+      - run: sed -i 's/android:label="ilvara"/android:label="Ilvara"/' android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with: {name: ilvara-apk, path: build/app/outputs/flutter-apk/app-release.apk}
